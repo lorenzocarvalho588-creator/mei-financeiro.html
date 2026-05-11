@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEI Financeiro — Controle Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f3ef;
+  --surface: #ffffff;
+  --card: #fefefe;
+  --border: rgba(0,0,0,0.08);
+  --border-md: rgba(0,0,0,0.12);
+  --text: #1a1a1a;
+  --muted: #6b6b6b;
+  --hint: #9a9a9a;
+  --green: #1a7a4a;
+  --green-bg: #eaf5ee;
+  --green-mid: #2ea862;
+  --red: #b92d2d;
+  --red-bg: #fdf0f0;
+  --amber: #92570a;
+  --amber-bg: #fdf5e6;
+  --blue: #1a4f7a;
+  --blue-bg: #eaf1fb;
+  --accent: #1a1a1a;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* ── NAVBAR ── */
+.navbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-logo span { color: var(--green-mid); }
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.nav-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--green-bg);
+  color: var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  height: 62px;
+  z-index: 100;
+}
+.bnav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--hint);
+  transition: color 0.15s;
+  padding: 8px 0;
+}
+.bnav-btn.active { color: var(--text); }
+.bnav-btn svg { width: 22px; height: 22px; stroke-width: 1.5; }
+.bnav-add {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: var(--text);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  margin: auto;
+  transition: transform 0.15s, background 0.15s;
+}
+.bnav-add:hover { transform: scale(1.08); background: #333; }
+.bnav-add svg { width: 22px; height: 22px; stroke-width: 2; }
+
+/* ── SCREENS ── */
+.screen { display: none; padding: 20px; }
+.screen.active { display: block; }
+.screen-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  margin-bottom: 4px;
+  letter-spacing: -0.3px;
+}
+.screen-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 12px;
+}
+.card-sm { padding: 14px; }
+
+/* ── HERO CARD ── */
+.hero-card {
+  background: var(--text);
+  border-radius: var(--radius);
+  padding: 22px;
+  color: white;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-card::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+.hero-card::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; right: 20px;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.03);
+}
+.hero-label { font-size: 11px; opacity: 0.5; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+.hero-amount {
+  font-family: var(--font-display);
+  font-size: 42px;
+  letter-spacing: -1px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.hero-amount.negative { color: #ff8a80; }
+.hero-period { font-size: 12px; opacity: 0.5; margin-bottom: 20px; }
+.hero-row { display: flex; gap: 16px; }
+.hero-mini { flex: 1; }
+.hero-mini-label { font-size: 10px; opacity: 0.45; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.hero-mini-val { font-size: 16px; font-weight: 500; }
+.hero-mini-val.up { color: #69e09a; }
+.hero-mini-val.down { color: #ff8a80; }
+
+/* ── METRIC ROW ── */
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+.metric-lbl { font-size: 11px; color: var(--hint); margin-bottom: 5px; }
+.metric-val { font-size: 20px; font-weight: 500; }
+.metric-val.g { color: var(--green); }
+.metric-val.r { color: var(--red); }
+
+/* ── SECTION HEADER ── */
+.section-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.section-hd-title { font-size: 14px; font-weight: 500; }
+.section-hd-link { font-size: 12px; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── TRANSACTION LIST ── */
+.txn-list { display: flex; flex-direction: column; gap: 1px; }
+.txn-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.1s;
+  margin-bottom: 6px;
+}
+.txn-item:hover { background: #fafafa; }
+.txn-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.txn-info { flex: 1; min-width: 0; }
+.txn-desc { font-size: 13.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.txn-cat { font-size: 11px; color: var(--hint); margin-top: 1px; }
+.txn-right { text-align: right; flex-shrink: 0; }
+.txn-val { font-size: 14px; font-weight: 500; }
+.txn-val.in { color: var(--green); }
+.txn-val.out { color: var(--red); }
+.txn-date { font-size: 10px; color: var(--hint); margin-top: 1px; }
+
+/* ── EMPTY STATE ── */
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--hint);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-title { font-size: 15px; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+.empty-desc { font-size: 13px; line-height: 1.6; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  padding: 24px 20px 32px;
+  width: 100%;
+  max-width: 500px;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border-md);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+.modal-title { font-family: var(--font-display); font-size: 22px; margin-bottom: 18px; }
+
+/* ── FORM ── */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; display: block; letter-spacing: 0.3px; }
+.form-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-input:focus { border-color: var(--text); }
+.type-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.type-btn {
+  padding: 11px;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--muted);
+}
+.type-btn.active-in { background: var(--green-bg); border-color: var(--green-mid); color: var(--green); }
+.type-btn.active-out { background: var(--red-bg); border-color: #e57373; color: var(--red); }
+.cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cat-btn {
+  padding: 8px 6px;
+  border: 1px solid var(--border-md);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 11px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.cat-btn.sel { background: var(--text); color: white; border-color: var(--text); }
+.cat-emoji { display: block; font-size: 18px; margin-bottom: 2px; }
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--text);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: background 0.15s;
+}
+.submit-btn:hover { background: #333; }
+
+/* ── CHART ── */
+.chart-wrap { height: 130px; display: flex; align-items: flex-end; gap: 6px; padding: 10px 0 0; }
+.bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.bar-pair { width: 100%; display: flex; gap: 2px; align-items: flex-end; height: 100px; }
+.bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 2px; transition: height 0.4s ease; }
+.bar.in { background: var(--green-mid); }
+.bar.out { background: #e57373; }
+.bar-label { font-size: 9px; color: var(--hint); }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.tag-green { background: var(--green-bg); color: var(--green); }
+.tag-red { background: var(--red-bg); color: var(--red); }
+.tag-amber { background: var(--amber-bg); color: var(--amber); }
+.tag-blue { background: var(--blue-bg); color: var(--blue); }
+
+/* ── RELATÓRIO ── */
+.report-card {
+  background: var(--text);
+  border-radius: var(--radius);
+  padding: 20px;
+  color: white;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.report-card-title { font-family: var(--font-display); font-size: 18px; margin-bottom: 4px; }
+.report-card-sub { font-size: 12px; opacity: 0.5; }
+.report-btn {
+  padding: 9px 16px;
+  background: white;
+  color: var(--text);
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ── CONFETES ── */
+.confetti-piece {
+  position: fixed;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  animation: fall 1.8s ease-in forwards;
+  z-index: 999;
+  pointer-events: none;
+}
+@keyframes fall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ── PLAN UPGRADE ── */
+.upgrade-card {
+  background: var(--surface);
+  border: 1px dashed var(--border-md);
+  border-radius: var(--radius);
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.upgrade-lock { font-size: 28px; margin-bottom: 10px; }
+.upgrade-title { font-size: 15px; font-weight: 500; margin-bottom: 5px; }
+.upgrade-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+.upgrade-btn {
+  padding: 10px 22px;
+  background: var(--text);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ── AI BADGE ── */
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  padding: 3px 8px;
+  background: linear-gradient(135deg, #e8f5fe, #f0effe);
+  border: 1px solid rgba(100,100,240,0.15);
+  border-radius: 20px;
+  color: #4040c0;
+  font-weight: 500;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.txn-item { animation: fadeIn 0.25s ease both; }
+
+/* ── PROGRESS ── */
+.progress-wrap { margin-bottom: 14px; }
+.progress-bar-bg {
+  height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+}
+.progress-bar-fill { height: 100%; border-radius: 3px; background: var(--green-mid); transition: width 0.5s ease; }
+.progress-labels { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: var(--hint); }
+
+/* ── DAS ALERT ── */
+.das-alert {
+  background: var(--amber-bg);
+  border: 1px solid rgba(146,87,10,0.15);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.das-alert-icon { font-size: 18px; }
+.das-alert-text { font-size: 12px; color: var(--amber); line-height: 1.4; }
+.das-alert-text strong { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">MEI <span>Fin</span></div>
+  <div class="nav-user">
+    <div class="nav-avatar" id="nav-avatar">ME</div>
+  </div>
+</nav>
+
+<!-- SCREEN: DASHBOARD -->
+<div class="screen active" id="screen-home">
+  <div class="hero-card">
+    <div class="hero-label">Lucro líquido — <span id="hero-mes">Maio 2026</span></div>
+    <div class="hero-amount" id="hero-lucro">R$0</div>
+    <div class="hero-period">Atualizado agora</div>
+    <div class="hero-row">
+      <div class="hero-mini">
+        <div class="hero-mini-label">Receitas</div>
+        <div class="hero-mini-val up" id="hero-rec">R$0</div>
+      </div>
+      <div class="hero-mini">
+        <div class="hero-mini-label">Despesas</div>
+        <div class="hero-mini-val down" id="hero-desp">R$0</div>
+      </div>
+      <div class="hero-mini">
+        <div class="hero-mini-label">Lançamentos</div>
+        <div class="hero-mini-val" id="hero-count" style="color:rgba(255,255,255,0.8)">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAS ALERT -->
+  <div id="das-alert" style="cursor:pointer" onclick="showScreen('screen-das');setNav('bnav-das');renderDAS()">
+    <div class="das-alert-text" id="das-alert-text"><strong>DAS vence em breve</strong> — toque para ver detalhes.</div>
+  </div>
+
+  <!-- FATURAMENTO ANUAL ALERT -->
+  <div id="fat-alert" style="cursor:pointer;margin-bottom:12px" onclick="showScreen('screen-reforma');setNav('bnav-perf')"></div>
+
+  <!-- GRÁFICO -->
+  <div class="card card-sm" style="margin-bottom:14px">
+    <div class="section-hd" style="margin-bottom:8px">
+      <div class="section-hd-title" style="font-size:13px">Últimos 6 meses</div>
+      <div class="ai-badge">✨ IA ativa</div>
+    </div>
+    <div class="chart-wrap" id="chart-bars"></div>
+    <div style="display:flex;gap:12px;margin-top:8px;font-size:11px;color:var(--hint)">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--green-mid);display:inline-block"></span>Receita</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#e57373;display:inline-block"></span>Despesa</span>
+    </div>
+  </div>
+
+  <!-- LANÇAMENTOS RECENTES -->
+  <div class="section-hd">
+    <div class="section-hd-title">Lançamentos recentes</div>
+    <div class="section-hd-link" onclick="showScreen('screen-lancamentos')">Ver todos</div>
+  </div>
+  <div id="txn-home-list"></div>
+</div>
+
+<!-- SCREEN: LANÇAMENTOS -->
+<div class="screen" id="screen-lancamentos">
+  <div class="screen-title">Lançamentos</div>
+  <div class="screen-sub" id="sub-lancamentos">Todos os seus registros</div>
+
+  <!-- FILTROS -->
+  <div style="display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px">
+    <button class="cat-btn sel" id="filter-todos" onclick="setFilter('todos',this)" style="white-space:nowrap;padding:7px 14px;font-size:12px">Todos</button>
+    <button class="cat-btn" id="filter-rec" onclick="setFilter('Receita',this)" style="white-space:nowrap;padding:7px 14px;font-size:12px">Receitas</button>
+    <button class="cat-btn" id="filter-desp" onclick="setFilter('Despesa',this)" style="white-space:nowrap;padding:7px 14px;font-size:12px">Despesas</button>
+  </div>
+
+  <div id="txn-full-list"></div>
+</div>
+
+<!-- SCREEN: RELATÓRIO -->
+<div class="screen" id="screen-relatorio">
+  <div class="screen-title">Relatório</div>
+  <div class="screen-sub">Resumo mensal para o contador</div>
+
+  <div id="relatorio-content"></div>
+</div>
+
+<!-- SCREEN: DAS -->
+<div class="screen" id="screen-das">
+  <div class="screen-title">Imposto DAS</div>
+  <div class="screen-sub">Sua contribuição mensal MEI</div>
+
+  <!-- ALERTA VENCIMENTO -->
+  <div id="das-status-card"></div>
+
+  <!-- CALCULADORA DAS -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="section-hd" style="margin-bottom:14px">
+      <div class="section-hd-title">Minha atividade</div>
+    </div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px">Selecione seu tipo de MEI para calcular o DAS correto:</div>
+    <div style="display:flex;flex-direction:column;gap:8px" id="das-opcoes">
+      <button onclick="selecionarDAS('comercio',76.90)" id="das-btn-comercio" class="das-tipo-btn" style="padding:12px 14px;border:1px solid var(--border-md);border-radius:var(--radius-sm);background:var(--bg);text-align:left;cursor:pointer;font-family:var(--font-body)">
+        <div style="font-size:13px;font-weight:500">🛍️ Comércio / Indústria</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">R$76,90/mês</div>
+      </button>
+      <button onclick="selecionarDAS('servicos',80.90)" id="das-btn-servicos" class="das-tipo-btn" style="padding:12px 14px;border:1px solid var(--border-md);border-radius:var(--radius-sm);background:var(--bg);text-align:left;cursor:pointer;font-family:var(--font-body)">
+        <div style="font-size:13px;font-weight:500">🔧 Serviços</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">R$80,90/mês</div>
+      </button>
+      <button onclick="selecionarDAS('ambos',81.90)" id="das-btn-ambos" class="das-tipo-btn" style="padding:12px 14px;border:1px solid var(--border-md);border-radius:var(--radius-sm);background:var(--bg);text-align:left;cursor:pointer;font-family:var(--font-body)">
+        <div style="font-size:13px;font-weight:500">🏪 Comércio + Serviços</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">R$81,90/mês</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- VALOR DAS SELECIONADO -->
+  <div class="card" id="das-valor-card" style="margin-bottom:12px;display:none">
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">Seu DAS mensal</div>
+      <div id="das-valor-display" style="font-family:var(--font-display);font-size:42px;letter-spacing:-1px;color:var(--amber)">R$0</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">Vence todo dia 20 do mês</div>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO DAS -->
+  <div class="section-hd" style="margin-bottom:10px">
+    <div class="section-hd-title">Histórico de pagamentos</div>
+    <div class="section-hd-link" onclick="registrarDASPago()">+ Registrar pagamento</div>
+  </div>
+  <div id="das-historico"></div>
+
+  <!-- RESUMO ANUAL -->
+  <div class="card" id="das-anual-card" style="margin-top:12px">
+    <div class="section-hd" style="margin-bottom:12px">
+      <div class="section-hd-title">Resumo anual</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div style="background:var(--amber-bg);border-radius:var(--radius-sm);padding:12px;text-align:center">
+        <div style="font-size:11px;color:var(--amber);margin-bottom:4px">Pago em 2026</div>
+        <div id="das-total-pago" style="font-size:18px;font-weight:500;color:var(--amber)">R$0</div>
+      </div>
+      <div style="background:var(--red-bg);border-radius:var(--radius-sm);padding:12px;text-align:center">
+        <div style="font-size:11px;color:var(--red);margin-bottom:4px">Estimativa anual</div>
+        <div id="das-estimativa" style="font-size:18px;font-weight:500;color:var(--red)">R$0</div>
+      </div>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted);text-align:center;line-height:1.5">
+      💡 Mantenha o DAS em dia para evitar multas e manter o CNPJ ativo
+    </div>
+  </div>
+
+  <!-- BOTÃO GERAR DAS -->
+  <button onclick="abrirSiteDAS()" style="width:100%;margin-top:12px;padding:14px;background:var(--amber-bg);border:1px solid rgba(146,87,10,0.2);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--amber);cursor:pointer">
+    📄 Gerar boleto DAS no Portal do Empreendedor
+  </button>
+</div>
+
+<!-- SCREEN: REFORMA TRIBUTÁRIA -->
+<div class="screen" id="screen-reforma">
+  <div class="screen-title">Reforma Tributária</div>
+  <div class="screen-sub">Informações importantes para o seu MEI</div>
+
+  <!-- CATEGORIA DO MEI -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="section-hd" style="margin-bottom:12px">
+      <div class="section-hd-title">📊 Sua categoria</div>
+    </div>
+    <div id="categoria-mei-card"></div>
+  </div>
+
+  <!-- BARRA DE FATURAMENTO ANUAL -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="section-hd" style="margin-bottom:6px">
+      <div class="section-hd-title">💰 Limite de faturamento anual</div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">MEI pode faturar no máximo R$81.000/ano. Se ultrapassar, perde o MEI!</div>
+
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+      <div style="font-size:12px;color:var(--muted)">Faturado em <span id="fat-ano"></span></div>
+      <div style="font-size:12px;font-weight:500" id="fat-pct-label">0%</div>
+    </div>
+    <div style="height:10px;background:var(--border);border-radius:5px;overflow:hidden;margin-bottom:10px">
+      <div id="fat-barra" style="height:100%;border-radius:5px;background:var(--green-mid);transition:width 0.5s ease;width:0%"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px">
+      <div style="background:var(--green-bg);border-radius:var(--radius-sm);padding:10px;text-align:center">
+        <div style="font-size:10px;color:var(--green);margin-bottom:3px">Faturado</div>
+        <div id="fat-valor" style="font-size:14px;font-weight:500;color:var(--green)">R$0</div>
+      </div>
+      <div style="background:var(--blue-bg);border-radius:var(--radius-sm);padding:10px;text-align:center">
+        <div style="font-size:10px;color:var(--blue);margin-bottom:3px">Restante</div>
+        <div id="fat-restante" style="font-size:14px;font-weight:500;color:var(--blue)">R$81.000</div>
+      </div>
+      <div style="background:var(--amber-bg);border-radius:var(--radius-sm);padding:10px;text-align:center">
+        <div style="font-size:10px;color:var(--amber);margin-bottom:3px">Limite</div>
+        <div style="font-size:14px;font-weight:500;color:var(--amber)">R$81.000</div>
+      </div>
+    </div>
+    <div id="fat-alerta-box" style="margin-top:10px;display:none"></div>
+  </div>
+
+  <!-- NANOEMPREENDEDOR -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="section-hd" style="margin-bottom:10px">
+      <div class="section-hd-title">🆕 Nova categoria: Nanoempreendedor</div>
+    </div>
+    <div style="background:var(--blue-bg);border-radius:var(--radius-sm);padding:12px;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:4px">O que é o Nanoempreendedor?</div>
+      <div style="font-size:12px;color:var(--blue);line-height:1.6;opacity:0.85">Nova categoria criada pela Reforma Tributária para quem fatura até <strong>R$40.500/ano</strong>. Fica isento dos novos tributos CBS e IBS.</div>
+    </div>
+    <div id="nano-status"></div>
+  </div>
+
+  <!-- NOTA FISCAL - SEÇÃO COMPLETA -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="section-hd" style="margin-bottom:14px">
+      <div class="section-hd-title">🧾 Nota Fiscal para MEI</div>
+    </div>
+
+    <!-- O QUE É -->
+    <div style="background:var(--blue-bg);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:500;color:var(--blue);margin-bottom:6px">📌 O que é a Nota Fiscal?</div>
+      <div style="font-size:12px;color:var(--blue);line-height:1.7;opacity:0.9">É um documento que comprova que você prestou um serviço ou vendeu um produto. Ela protege <strong>você</strong> e o <strong>seu cliente</strong> — é a prova legal da transação.</div>
+    </div>
+
+    <!-- QUANDO EMITIR HOJE -->
+    <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Regra atual (2026)</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--green-bg);border-radius:var(--radius-sm)">
+        <div style="font-size:16px;flex-shrink:0">✅</div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--green)">Para empresas (Pessoa Jurídica)</div>
+          <div style="font-size:12px;color:var(--green);line-height:1.5;margin-top:2px;opacity:0.9">Nota fiscal é <strong>obrigatória</strong> quando seu cliente é uma empresa. Sempre emita!</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--amber-bg);border-radius:var(--radius-sm)">
+        <div style="font-size:16px;flex-shrink:0">⚠️</div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--amber)">Para pessoas físicas (CPF)</div>
+          <div style="font-size:12px;color:var(--amber);line-height:1.5;margin-top:2px;opacity:0.9">Obrigatória <strong>quando o cliente pedir</strong>. Se não pedir, não é obrigatório — mas é uma boa prática emitir sempre.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--bg);border:1px solid var(--border-md);border-radius:var(--radius-sm)">
+        <div style="font-size:16px;flex-shrink:0">📋</div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--text)">Campos IBS e CBS na NF</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px">Em 2026, o MEI está <strong>dispensado</strong> de preencher os campos dos novos tributos. Continue emitindo normalmente como antes.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- O QUE MUDA EM 2027 -->
+    <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">O que muda a partir de 04/01/2027</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--amber-bg);border-radius:var(--radius-sm)">
+        <div style="font-size:16px;flex-shrink:0">🆕</div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--amber)">Campos novos obrigatórios na nota</div>
+          <div style="font-size:12px;color:var(--amber);line-height:1.5;margin-top:2px;opacity:0.9">A nota fiscal precisará incluir os campos de <strong>IBS</strong> (Imposto sobre Bens e Serviços) e <strong>CBS</strong> (Contribuição sobre Bens e Serviços). O sistema emissor será atualizado automaticamente.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--amber-bg);border-radius:var(--radius-sm)">
+        <div style="font-size:16px;flex-shrink:0">💡</div>
+        <div>
+          <div style="font-size:12px;font-weight:500;color:var(--amber)">Mas não muda quanto você paga!</div>
+          <div style="font-size:12px;color:var(--amber);line-height:1.5;margin-top:2px;opacity:0.9">O MEI continua pagando apenas o DAS. Os campos novos são só para rastreamento — <strong>não aumentam o imposto</strong> do MEI no Simples Nacional.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERGUNTAS FREQUENTES -->
+    <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Dúvidas frequentes</div>
+    <div id="faq-nf-list">
+      <div class="faq-nf-item" onclick="toggleFaqNF(this)" style="border-bottom:0.5px solid var(--border);padding:10px 0;cursor:pointer">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:500">Qual tipo de nota o MEI emite?</div>
+          <div class="faq-nf-icon" style="font-size:16px;color:var(--green);transition:transform 0.2s">+</div>
+        </div>
+        <div class="faq-nf-answer" style="display:none;font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">
+          Depende da sua atividade:<br>
+          • <strong>Comércio:</strong> NF-e (Nota Fiscal Eletrônica) ou NFC-e (Nota para consumidor final)<br>
+          • <strong>Serviços:</strong> NFS-e (Nota Fiscal de Serviços Eletrônica)<br>
+          • <strong>Ambos:</strong> emite os dois tipos conforme a venda<br><br>
+          O portal do governo (gov.br) já disponibiliza emissão gratuita!
+        </div>
+      </div>
+      <div class="faq-nf-item" onclick="toggleFaqNF(this)" style="border-bottom:0.5px solid var(--border);padding:10px 0;cursor:pointer">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:500">E se eu não emitir a nota?</div>
+          <div class="faq-nf-icon" style="font-size:16px;color:var(--green);transition:transform 0.2s">+</div>
+        </div>
+        <div class="faq-nf-answer" style="display:none;font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">
+          Quando o cliente for empresa (PJ) e você não emitir, pode receber multa da Receita Federal. Para clientes pessoa física que não pediram, não há multa — mas é recomendado emitir sempre para ter controle do seu faturamento.
+        </div>
+      </div>
+      <div class="faq-nf-item" onclick="toggleFaqNF(this)" style="border-bottom:0.5px solid var(--border);padding:10px 0;cursor:pointer">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:500">Como emitir gratuitamente?</div>
+          <div class="faq-nf-icon" style="font-size:16px;color:var(--green);transition:transform 0.2s">+</div>
+        </div>
+        <div class="faq-nf-answer" style="display:none;font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">
+          O governo tem um sistema gratuito em <strong>nfse.gov.br</strong> para serviços. Para comércio, acesse o portal do seu estado. Seu contador também pode configurar isso para você.
+        </div>
+      </div>
+      <div class="faq-nf-item" onclick="toggleFaqNF(this)" style="padding:10px 0;cursor:pointer">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:13px;font-weight:500">A nota conta no limite de R$81 mil?</div>
+          <div class="faq-nf-icon" style="font-size:16px;color:var(--green);transition:transform 0.2s">+</div>
+        </div>
+        <div class="faq-nf-answer" style="display:none;font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">
+          <strong>Sim!</strong> Todo valor que você recebe conta para o limite anual de R$81.000, independente de ter emitido nota ou não. Por isso é importante registrar tudo no app — notas ou não.
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTÃO EMITIR -->
+    <button onclick="abrirEmissaoNF()" style="width:100%;margin-top:16px;padding:13px;background:var(--green-bg);border:1px solid rgba(46,168,98,0.25);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13.5px;font-weight:500;color:var(--green);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px">
+      🧾 Emitir Nota Fiscal gratuita (gov.br) →
+    </button>
+    <div style="font-size:11px;color:var(--hint);text-align:center;margin-top:6px">Abre o portal oficial do governo para emissão gratuita</div>
+  </div>
+
+  <!-- CONTROLE DE NOTAS -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="section-hd" style="margin-bottom:10px">
+      <div class="section-hd-title">📝 Minhas notas fiscais</div>
+      <div class="section-hd-link" onclick="registrarNota()">+ Registrar</div>
+    </div>
+    <div id="notas-lista"></div>
+  </div>
+
+  <!-- LINHA DO TEMPO DA REFORMA -->
+  <div class="card" style="margin-bottom:12px">
+    <div class="section-hd" style="margin-bottom:12px">
+      <div class="section-hd-title">📅 Linha do tempo para o MEI</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0">
+      <div style="display:flex;gap:12px">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--green-bg);border:2px solid var(--green-mid);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--green);flex-shrink:0">✓</div>
+          <div style="width:1px;background:var(--border);flex:1;margin:3px 0;min-height:16px"></div>
+        </div>
+        <div style="padding:3px 0 16px">
+          <div style="font-size:12px;color:var(--green);font-weight:500">2026 — Agora</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5">MEI continua igual. Sem novos tributos. Nota fiscal sem campos IBS/CBS.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--amber-bg);border:2px solid var(--amber);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--amber);flex-shrink:0">!</div>
+          <div style="width:1px;background:var(--border);flex:1;margin:3px 0;min-height:16px"></div>
+        </div>
+        <div style="padding:3px 0 16px">
+          <div style="font-size:12px;color:var(--amber);font-weight:500">Janeiro 2027</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5">Nota fiscal passa a exigir campos IBS e CBS. Converse com seu contador.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--blue-bg);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--blue);flex-shrink:0">2</div>
+          <div style="width:1px;background:var(--border);flex:1;margin:3px 0;min-height:16px"></div>
+        </div>
+        <div style="padding:3px 0 16px">
+          <div style="font-size:12px;color:var(--blue);font-weight:500">2027 a 2032</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5">Extinção gradual de PIS, Cofins, ICMS e ISS. MEI no Simples continua protegido.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--border);border:1px solid var(--border-md);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);flex-shrink:0">3</div>
+        </div>
+        <div style="padding:3px 0 0">
+          <div style="font-size:12px;color:var(--muted);font-weight:500">2033</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5">Sistema novo totalmente em vigor. IBS e CBS substituem todos os tributos antigos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size:12px;color:var(--hint);text-align:center;padding:8px;line-height:1.6">
+    💡 Informações baseadas na Lei Complementar 214/2025 e Reforma Tributária EC 132/2023. Consulte seu contador para orientações específicas.
+  </div>
+  <button onclick="showScreen('screen-perfil')" style="width:100%;margin-top:8px;padding:12px;border:0.5px solid var(--border-md);border-radius:var(--radius-sm);background:var(--surface);font-family:var(--font-body);font-size:13px;color:var(--muted);cursor:pointer">
+    👤 Ver / editar meu perfil MEI
+  </button>
+</div>
+
+<!-- SCREEN: PERFIL -->
+<div class="screen" id="screen-perfil">
+  <div class="screen-title">Perfil</div>
+  <div class="screen-sub" id="perfil-subtitle">Seu cadastro MEI</div>
+
+  <div class="card" id="perfil-card-content">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Configure seu perfil MEI</div>
+    <div class="form-group">
+      <label class="form-label">Seu nome</label>
+      <input class="form-input" id="pf-nome" placeholder="Ex: João Silva" oninput="salvarPerfil()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Ramo de atividade</label>
+      <input class="form-input" id="pf-ramo" placeholder="Ex: Cabeleireiro, Eletricista..." oninput="salvarPerfil()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">CNPJ (opcional)</label>
+      <input class="form-input" id="pf-cnpj" placeholder="00.000.000/0001-00" oninput="salvarPerfil()">
+    </div>
+  </div>
+
+  <div style="margin-top:16px;font-size:12px;color:var(--hint);text-align:center">
+    MEI Financeiro · Controle inteligente para MEI 💚
+  </div>
+</div>
+
+<!-- MODAL: NOVO LANÇAMENTO -->
+<div class="modal-overlay" id="modal-lancamento">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Novo lançamento</div>
+
+    <div class="form-group">
+      <label class="form-label">Tipo</label>
+      <div class="type-toggle">
+        <button class="type-btn active-in" id="tipo-rec" onclick="setTipo('Receita')">💰 Receita</button>
+        <button class="type-btn" id="tipo-desp" onclick="setTipo('Despesa')">💸 Despesa</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Valor (R$)</label>
+      <input class="form-input" id="input-valor" type="number" placeholder="0,00" min="0" step="0.01" style="font-size:24px;font-weight:300">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <input class="form-input" id="input-desc" placeholder="Ex: Serviço cliente João, Compra de material..." maxlength="80">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Categoria <span class="ai-badge" style="margin-left:4px">✨ IA sugere</span></label>
+      <div class="cat-grid" id="cat-grid"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Data</label>
+      <input class="form-input" id="input-data" type="date">
+    </div>
+
+    <button class="submit-btn" onclick="salvarLancamento()">Registrar lançamento</button>
+    <button onclick="closeModal()" style="width:100%;margin-top:8px;padding:10px;border:none;background:transparent;cursor:pointer;font-size:14px;color:var(--muted);font-family:var(--font-body)">Cancelar</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" id="bnav-home" onclick="showScreen('screen-home');setNav('bnav-home')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Início
+  </button>
+  <button class="bnav-btn" id="bnav-lanc" onclick="showScreen('screen-lancamentos');setNav('bnav-lanc')">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+    Registros
+  </button>
+  <button class="bnav-add" onclick="openModal()" aria-label="Novo lançamento">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+  </button>
+  <button class="bnav-btn" id="bnav-das" onclick="showScreen('screen-das');setNav('bnav-das');renderDAS()">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+    DAS
+  </button>
+  <button class="bnav-btn" id="bnav-rel" onclick="showScreen('screen-relatorio');setNav('bnav-rel');renderRelatorio()">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+    Relatório
+  </button>
+  <button class="bnav-btn" id="bnav-perf" onclick="showScreen('screen-reforma');setNav('bnav-perf');renderReforma()">
+    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+    Reforma
+  </button>
+</nav>
+
+<script>
+// ─── ESTADO ───────────────────────────────────────────────────
+var STORE_KEY = 'meifinanceiro_v1';
+var state = {
+  lancamentos: [],
+  perfil: { nome: 'Empreendedor', ramo: '', cnpj: '' },
+  filtro: 'todos',
+  tipoAtual: 'Receita',
+  catAtual: ''
+};
+
+function loadState() {
+  try {
+    var s = localStorage.getItem(STORE_KEY);
+    if (s) { var d = JSON.parse(s); state.lancamentos = d.lancamentos || []; state.perfil = d.perfil || state.perfil; }
+  } catch(e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify({ lancamentos: state.lancamentos, perfil: state.perfil })); } catch(e) {}
+}
+
+// ─── CATEGORIAS ───────────────────────────────────────────────
+var CATS = [
+  { id:'Serviços',    emoji:'🔧', label:'Serviços'   },
+  { id:'Produtos',    emoji:'📦', label:'Produtos'   },
+  { id:'Alimentação', emoji:'🍽️', label:'Alimentação'},
+  { id:'Material',    emoji:'🛒', label:'Material'   },
+  { id:'Imposto',     emoji:'📋', label:'Imposto'    },
+  { id:'Utilidades',  emoji:'💡', label:'Utilidades' },
+  { id:'Transporte',  emoji:'🚗', label:'Transporte' },
+  { id:'Marketing',   emoji:'📣', label:'Marketing'  },
+  { id:'Outros',      emoji:'📎', label:'Outros'     }
+];
+
+var CAT_MAP = {};
+CATS.forEach(function(c){ CAT_MAP[c.id] = c.emoji; });
+
+// ─── IA: CATEGORIZAÇÃO ───────────────────────────────────────
+function iaCategoria(desc, tipo) {
+  var d = desc.toLowerCase();
+  if (tipo === 'Receita') {
+    if (/serviço|corte|consult|atend|manutenç|install|reform|pintur|limpez/.test(d)) return 'Serviços';
+    if (/vend|produto|merc|peça|item/.test(d)) return 'Produtos';
+    return 'Serviços';
+  } else {
+    if (/material|ferram|supri|compra|peça|equip/.test(d)) return 'Material';
+    if (/das|imposto|taxa|tribut|contribu/.test(d)) return 'Imposto';
+    if (/luz|água|água|internet|aluguel|energia/.test(d)) return 'Utilidades';
+    if (/aliment|lanche|refeiç|comida|restaur|cafe/.test(d)) return 'Alimentação';
+    if (/gasolina|uber|trans|ônibus|moto|carro/.test(d)) return 'Transporte';
+    if (/anúncio|marketing|publicid|impresso|cartão de visita/.test(d)) return 'Marketing';
+    return 'Outros';
+  }
+}
+
+// ─── NAVEGAÇÃO ────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  if (id === 'screen-home') { renderHome(); }
+  if (id === 'screen-lancamentos') { renderLancamentos(); }
+  if (id === 'screen-perfil') { loadPerfil(); }
+}
+function setNav(id) {
+  document.querySelectorAll('.bnav-btn').forEach(function(b){ b.classList.remove('active'); });
+  var el = document.getElementById(id);
+  if (el) el.classList.add('active');
+}
+
+// ─── MODAL ────────────────────────────────────────────────────
+function openModal() {
+  document.getElementById('modal-lancamento').classList.add('open');
+  var hoje = new Date();
+  document.getElementById('input-data').value = hoje.toISOString().split('T')[0];
+  document.getElementById('input-valor').value = '';
+  document.getElementById('input-desc').value = '';
+  setTipo('Receita');
+  renderCatGrid();
+  setTimeout(function(){ document.getElementById('input-valor').focus(); }, 300);
+}
+function closeModal() {
+  document.getElementById('modal-lancamento').classList.remove('open');
+}
+document.getElementById('modal-lancamento').addEventListener('click', function(e){
+  if (e.target === this) closeModal();
+});
+
+function setTipo(tipo) {
+  state.tipoAtual = tipo;
+  state.catAtual = '';
+  var btnR = document.getElementById('tipo-rec');
+  var btnD = document.getElementById('tipo-desp');
+  btnR.className = 'type-btn' + (tipo==='Receita' ? ' active-in' : '');
+  btnD.className = 'type-btn' + (tipo==='Despesa' ? ' active-out' : '');
+  renderCatGrid();
+  // IA auto-sugere quando descrição já preenchida
+  var d = document.getElementById('input-desc').value;
+  if (d.length > 3) { state.catAtual = iaCategoria(d, tipo); renderCatGrid(); }
+}
+
+document.getElementById('input-desc').addEventListener('input', function(){
+  if (this.value.length > 3) {
+    var sug = iaCategoria(this.value, state.tipoAtual);
+    state.catAtual = sug;
+    renderCatGrid();
+  }
+});
+
+function renderCatGrid() {
+  var grid = document.getElementById('cat-grid');
+  grid.innerHTML = CATS.map(function(c){
+    var sel = state.catAtual === c.id ? ' sel' : '';
+    return '<button class="cat-btn'+sel+'" onclick="selCat(\''+c.id+'\')"><span class="cat-emoji">'+c.emoji+'</span>'+c.label+'</button>';
+  }).join('');
+}
+function selCat(id) { state.catAtual = id; renderCatGrid(); }
+
+function salvarLancamento() {
+  var val = parseFloat(document.getElementById('input-valor').value);
+  var desc = document.getElementById('input-desc').value.trim();
+  var data = document.getElementById('input-data').value;
+  if (!val || val <= 0) { pulsarCampo('input-valor'); return; }
+  if (!desc) { pulsarCampo('input-desc'); return; }
+  if (!state.catAtual) { state.catAtual = iaCategoria(desc, state.tipoAtual); }
+
+  var novo = {
+    id: Date.now(),
+    tipo: state.tipoAtual,
+    valor: val,
+    descricao: desc,
+    categoria: state.catAtual,
+    data: data || new Date().toISOString().split('T')[0]
+  };
+  state.lancamentos.unshift(novo);
+  saveState();
+  closeModal();
+  renderHome();
+  confetti();
+  showScreen('screen-home');
+  setNav('bnav-home');
+}
+
+function pulsarCampo(id) {
+  var el = document.getElementById(id);
+  el.style.borderColor = 'var(--red)';
+  el.focus();
+  setTimeout(function(){ el.style.borderColor = ''; }, 1500);
+}
+
+// ─── DADOS DO MÊS ─────────────────────────────────────────────
+function getDadosMes(ano, mes) {
+  return state.lancamentos.filter(function(l){
+    var d = new Date(l.data + 'T00:00:00');
+    return d.getFullYear() === ano && d.getMonth() === mes;
+  });
+}
+function calcTotais(lista) {
+  var rec = 0, desp = 0;
+  lista.forEach(function(l){
+    if (l.tipo === 'Receita') rec += l.valor;
+    else desp += l.valor;
+  });
+  return { rec: rec, desp: desp, lucro: rec - desp };
+}
+function fmt(n) {
+  return 'R$' + Math.abs(n).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtData(s) {
+  var parts = s.split('-');
+  return parts[2]+'/'+parts[1]+'/'+parts[0];
+}
+
+// ─── HOME ─────────────────────────────────────────────────────
+function renderHome() {
+  var now = new Date();
+  var ano = now.getFullYear(), mes = now.getMonth();
+  var lista = getDadosMes(ano, mes);
+  var t = calcTotais(lista);
+
+  var meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  document.getElementById('hero-mes').textContent = meses[mes] + ' ' + ano;
+
+  var lucroEl = document.getElementById('hero-lucro');
+  lucroEl.textContent = (t.lucro < 0 ? '−' : '') + fmt(t.lucro);
+  lucroEl.className = 'hero-amount' + (t.lucro < 0 ? ' negative' : '');
+
+  document.getElementById('hero-rec').textContent = fmt(t.rec);
+  document.getElementById('hero-desp').textContent = fmt(t.desp);
+  document.getElementById('hero-count').textContent = lista.length;
+
+  // DAS alert dinâmico
+  var hoje2 = new Date();
+  var dia2 = hoje2.getDate();
+  var diasDAS = 20 - dia2;
+  var dasAlertEl = document.getElementById('das-alert');
+  var dasAlertText = document.getElementById('das-alert-text');
+  if(dasAlertEl && dasAlertText) {
+    if(diasDAS > 5) {
+      dasAlertEl.className = 'das-alert';
+      dasAlertEl.style.background = 'var(--green-bg)';
+      dasAlertEl.style.borderColor = 'rgba(46,168,98,0.2)';
+      dasAlertText.innerHTML = '✅ <strong>DAS em dia</strong> — vence dia 20, faltam '+diasDAS+' dias. Toque para ver detalhes.';
+      dasAlertText.style.color = 'var(--green)';
+    } else if(diasDAS >= 0) {
+      dasAlertEl.className = 'das-alert';
+      dasAlertText.innerHTML = '⚠️ <strong>DAS vence em '+diasDAS+' dias!</strong> Não esqueça de pagar até dia 20. Toque aqui.';
+    } else {
+      dasAlertEl.className = 'das-alert';
+      dasAlertEl.style.background = 'var(--red-bg)';
+      dasAlertEl.style.borderColor = 'rgba(185,45,45,0.2)';
+      dasAlertText.innerHTML = '🚨 <strong>DAS VENCIDO!</strong> Pague agora para evitar multa. Toque para detalhes.';
+      dasAlertText.style.color = 'var(--red)';
+    }
+  }
+
+  renderChart();
+  renderHomeTxns();
+  renderFaturamentoAlert();
+}
+
+function renderHomeTxns() {
+  var cont = document.getElementById('txn-home-list');
+  var recentes = state.lancamentos.slice(0, 5);
+  if (recentes.length === 0) {
+    cont.innerHTML = '<div class="empty"><div class="empty-icon">📊</div><div class="empty-title">Nenhum lançamento ainda</div><div class="empty-desc">Toque no + abaixo para registrar sua primeira entrada ou saída</div></div>';
+    return;
+  }
+  cont.innerHTML = recentes.map(function(l, i){ return txnHTML(l, i*0.05); }).join('');
+}
+
+function txnHTML(l, delay) {
+  var emoji = CAT_MAP[l.categoria] || '📎';
+  var isIn = l.tipo === 'Receita';
+  var bgColor = isIn ? 'var(--green-bg)' : 'var(--red-bg)';
+  return '<div class="txn-item" style="animation-delay:'+delay+'s" onclick="verDetalhe('+l.id+')">'
+    + '<div class="txn-icon" style="background:'+bgColor+'">'+emoji+'</div>'
+    + '<div class="txn-info"><div class="txn-desc">'+l.descricao+'</div>'
+    + '<div class="txn-cat">'+l.categoria+' <span class="ai-badge" style="font-size:9px;padding:1px 5px">✨ IA</span></div></div>'
+    + '<div class="txn-right"><div class="txn-val '+(isIn?'in':'out')+'">'+(isIn?'+':'-')+fmt(l.valor)+'</div>'
+    + '<div class="txn-date">'+fmtData(l.data)+'</div></div>'
+    + '</div>';
+}
+
+function verDetalhe(id) {
+  var l = state.lancamentos.find(function(x){ return x.id === id; });
+  if (!l) return;
+  if (confirm('Excluir este lançamento?\n\n'+l.descricao+' — '+fmt(l.valor))) {
+    state.lancamentos = state.lancamentos.filter(function(x){ return x.id !== id; });
+    saveState();
+    renderHome();
+    renderLancamentos();
+  }
+}
+
+// ─── GRÁFICO ──────────────────────────────────────────────────
+function renderChart() {
+  var now = new Date();
+  var bars = document.getElementById('chart-bars');
+  var mesesNomes = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  var dados = [];
+  for (var i = 5; i >= 0; i--) {
+    var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    var lista = getDadosMes(d.getFullYear(), d.getMonth());
+    var t = calcTotais(lista);
+    dados.push({ label: mesesNomes[d.getMonth()], rec: t.rec, desp: t.desp });
+  }
+  var maxVal = Math.max.apply(null, dados.map(function(d){ return Math.max(d.rec, d.desp, 1); }));
+  bars.innerHTML = dados.map(function(d){
+    var hRec = Math.max(2, Math.round((d.rec / maxVal) * 90));
+    var hDesp = Math.max(2, Math.round((d.desp / maxVal) * 90));
+    return '<div class="bar-group"><div class="bar-pair"><div class="bar in" style="height:'+hRec+'px"></div><div class="bar out" style="height:'+hDesp+'px"></div></div><div class="bar-label">'+d.label+'</div></div>';
+  }).join('');
+}
+
+// ─── LANÇAMENTOS ──────────────────────────────────────────────
+var filtroAtual = 'todos';
+function setFilter(tipo, btn) {
+  filtroAtual = tipo;
+  document.querySelectorAll('#screen-lancamentos .cat-btn').forEach(function(b){ b.classList.remove('sel'); });
+  btn.classList.add('sel');
+  renderLancamentos();
+}
+function renderLancamentos() {
+  var lista = filtroAtual === 'todos' ? state.lancamentos
+    : state.lancamentos.filter(function(l){ return l.tipo === filtroAtual; });
+
+  var sub = lista.length + ' registro' + (lista.length !== 1 ? 's' : '');
+  document.getElementById('sub-lancamentos').textContent = sub;
+
+  var cont = document.getElementById('txn-full-list');
+  if (lista.length === 0) {
+    cont.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">Nenhum resultado</div><div class="empty-desc">Nenhum lançamento encontrado com esse filtro.</div></div>';
+    return;
+  }
+  cont.innerHTML = lista.map(function(l, i){ return txnHTML(l, i*0.03); }).join('');
+}
+
+// ─── RELATÓRIO ───────────────────────────────────────────────
+function renderRelatorio() {
+  var cont = document.getElementById('relatorio-content');
+  var now = new Date();
+  var ano = now.getFullYear(), mes = now.getMonth();
+  var lista = getDadosMes(ano, mes);
+  var t = calcTotais(lista);
+  var meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var nomeMes = meses[mes] + ' ' + ano;
+  var nome = state.perfil.nome || 'MEI';
+
+  var recGrupo = {}, despGrupo = {};
+  lista.forEach(function(l){
+    if (l.tipo === 'Receita') { recGrupo[l.categoria] = (recGrupo[l.categoria]||0)+l.valor; }
+    else { despGrupo[l.categoria] = (despGrupo[l.categoria]||0)+l.valor; }
+  });
+
+  var html = '';
+
+  // Card de resumo
+  html += '<div class="report-card"><div><div class="report-card-title">'+nomeMes+'</div><div class="report-card-sub">Relatório de '+nome+'</div></div><button class="report-btn" onclick="gerarPDF()">📄 Gerar PDF</button></div>';
+
+  // KPIs
+  html += '<div class="metrics">'
+    + '<div class="metric-card"><div class="metric-lbl">Total receitas</div><div class="metric-val g">'+fmt(t.rec)+'</div></div>'
+    + '<div class="metric-card"><div class="metric-lbl">Total despesas</div><div class="metric-val r">'+fmt(t.desp)+'</div></div>'
+    + '<div class="metric-card"><div class="metric-lbl">Lucro líquido</div><div class="metric-val '+(t.lucro>=0?'g':'r')+'">'+fmt(t.lucro)+'</div></div>'
+    + '<div class="metric-card"><div class="metric-lbl">Margem</div><div class="metric-val '+(t.lucro>=0?'g':'r')+'">'+( t.rec > 0 ? Math.round((t.lucro/t.rec)*100)+'%' : '--')+'</div></div>'
+    + '</div>';
+
+  // Progresso meta
+  if (t.rec > 0) {
+    var meta = 5000;
+    var pct = Math.min(100, Math.round((t.rec/meta)*100));
+    html += '<div class="card card-sm"><div class="section-hd" style="margin-bottom:8px"><div class="section-hd-title" style="font-size:13px">Meta mensal</div><span class="tag tag-green">'+pct+'% atingido</span></div>'
+      + '<div class="progress-wrap" style="margin:0"><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+pct+'%"></div></div>'
+      + '<div class="progress-labels"><span>R$0</span><span>Meta: R$5.000</span></div></div></div>';
+  }
+
+  // Receitas por categoria
+  if (Object.keys(recGrupo).length > 0) {
+    html += '<div class="section-hd" style="margin-top:14px"><div class="section-hd-title">Receitas por categoria</div></div>';
+    html += '<div class="card card-sm" style="padding:0;overflow:hidden">';
+    Object.keys(recGrupo).forEach(function(cat){
+      var pct = t.rec > 0 ? Math.round((recGrupo[cat]/t.rec)*100) : 0;
+      html += '<div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">'
+        + '<span style="font-size:13px">'+( CAT_MAP[cat]||'📎' )+' '+cat+'</span>'
+        + '<div style="text-align:right"><div style="font-size:13px;font-weight:500;color:var(--green)">'+fmt(recGrupo[cat])+'</div><div style="font-size:10px;color:var(--hint)">'+pct+'%</div></div>'
+        + '</div>';
+    });
+    html += '</div>';
+  }
+
+  // Despesas por categoria
+  if (Object.keys(despGrupo).length > 0) {
+    html += '<div class="section-hd" style="margin-top:14px"><div class="section-hd-title">Despesas por categoria</div></div>';
+    html += '<div class="card card-sm" style="padding:0;overflow:hidden">';
+    Object.keys(despGrupo).forEach(function(cat){
+      var pct = t.desp > 0 ? Math.round((despGrupo[cat]/t.desp)*100) : 0;
+      html += '<div style="padding:12px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">'
+        + '<span style="font-size:13px">'+( CAT_MAP[cat]||'📎' )+' '+cat+'</span>'
+        + '<div style="text-align:right"><div style="font-size:13px;font-weight:500;color:var(--red)">'+fmt(despGrupo[cat])+'</div><div style="font-size:10px;color:var(--hint)">'+pct+'%</div></div>'
+        + '</div>';
+    });
+    html += '</div>';
+  }
+
+  if (lista.length === 0) {
+    html = '<div class="empty"><div class="empty-icon">📄</div><div class="empty-title">Nenhum dado este mês</div><div class="empty-desc">Adicione lançamentos para gerar seu relatório mensal.</div></div>';
+  }
+
+  cont.innerHTML = html;
+}
+
+function gerarPDF() {
+  alert('📄 Seu relatório de ' + new Date().toLocaleString('pt-BR',{month:'long',year:'numeric'}) + ' está sendo gerado!\n\nEm breve você receberá o PDF no seu email cadastrado.');
+}
+function showUpgradeMsg() {}
+
+// ─── PERFIL ───────────────────────────────────────────────────
+function loadPerfil() {
+  document.getElementById('pf-nome').value = state.perfil.nome === 'Empreendedor' ? '' : state.perfil.nome;
+  document.getElementById('pf-ramo').value = state.perfil.ramo || '';
+  document.getElementById('pf-cnpj').value = state.perfil.cnpj || '';
+  atualizarNavPerfil();
+}
+function salvarPerfil() {
+  var nome = document.getElementById('pf-nome').value.trim();
+  state.perfil.nome = nome || 'Empreendedor';
+  state.perfil.ramo = document.getElementById('pf-ramo').value.trim();
+  state.perfil.cnpj = document.getElementById('pf-cnpj').value.trim();
+  saveState();
+  atualizarNavPerfil();
+}
+function atualizarNavPerfil() {
+  var nome = state.perfil.nome || 'ME';
+  var iniciais = nome.split(' ').slice(0,2).map(function(n){ return n[0]; }).join('').toUpperCase();
+  document.getElementById('nav-avatar').textContent = iniciais || 'ME';
+  document.getElementById('perfil-subtitle').textContent = state.perfil.ramo ? state.perfil.ramo : 'Seu cadastro MEI';
+}
+
+// ─── CONFETTI ────────────────────────────────────────────────
+function confetti() {
+  var colors = ['#2ea862','#1a7a4a','#e57373','#ffb74d','#64b5f6','#ba68c8'];
+  for (var i = 0; i < 18; i++) {
+    var piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.cssText = [
+      'left:'+(Math.random()*100)+'vw',
+      'top:0',
+      'background:'+colors[Math.floor(Math.random()*colors.length)],
+      'animation-delay:'+(Math.random()*0.6)+'s',
+      'width:'+(6+Math.random()*6)+'px',
+      'height:'+(6+Math.random()*6)+'px',
+      'border-radius:'+(Math.random()>0.5?'50%':'2px')
+    ].join(';');
+    document.body.appendChild(piece);
+    setTimeout(function(p){ document.body.removeChild(p); }, 2200, piece);
+  }
+}
+
+// ─── DADOS DE EXEMPLO ────────────────────────────────────────
+function seedDados() {
+  var hoje = new Date();
+  var ano = hoje.getFullYear(), mes = String(hoje.getMonth()+1).padStart(2,'0');
+  var exemplos = [
+    { tipo:'Receita', valor:0, descricao:'Adicione sua primeira receita ✏️', categoria:'Serviços', data:ano+'-'+mes+'-08' },
+  ];
+  exemplos.forEach(function(e){ e.id = Date.now() + Math.random(); });
+  state.lancamentos = exemplos;
+  saveState();
+}
+
+function toggleFaqNF(el) {
+  var answer = el.querySelector('.faq-nf-answer');
+  var icon = el.querySelector('.faq-nf-icon');
+  var isOpen = answer.style.display === 'block';
+  answer.style.display = isOpen ? 'none' : 'block';
+  icon.textContent = isOpen ? '+' : '−';
+  icon.style.transform = isOpen ? '' : 'rotate(45deg)';
+}
+
+function abrirEmissaoNF() {
+  alert('🧾 Para emitir sua nota fiscal gratuita:\n\n📱 SERVIÇOS (NFS-e):\nAcesse: nfse.gov.br\nFaça login com sua conta gov.br\nClique em "Emitir NFS-e"\n\n🛍️ COMÉRCIO (NF-e):\nAcesse o portal da Secretaria da Fazenda do seu estado.\nOu peça para seu contador configurar.\n\n💡 Dica: O portal nfse.gov.br é 100% gratuito para serviços!');
+}
+
+// ─── REFORMA TRIBUTÁRIA ──────────────────────────────────────
+var LIMITE_MEI = 81000;
+var LIMITE_NANO = 40500;
+
+function getFaturamentoAnual() {
+  var ano = new Date().getFullYear();
+  return state.lancamentos
+    .filter(function(l){ return l.tipo === 'Receita' && new Date(l.data+'T00:00:00').getFullYear() === ano; })
+    .reduce(function(s,l){ return s + l.valor; }, 0);
+}
+
+function renderReforma() {
+  var fat = getFaturamentoAnual();
+  var ano = new Date().getFullYear();
+  var pct = Math.min(100, Math.round((fat / LIMITE_MEI) * 100));
+  var restante = Math.max(0, LIMITE_MEI - fat);
+
+  // Barra
+  document.getElementById('fat-ano').textContent = ano;
+  document.getElementById('fat-pct-label').textContent = pct + '%';
+  document.getElementById('fat-valor').textContent = 'R$' + fat.toLocaleString('pt-BR',{minimumFractionDigits:0});
+  document.getElementById('fat-restante').textContent = 'R$' + restante.toLocaleString('pt-BR',{minimumFractionDigits:0});
+
+  var barra = document.getElementById('fat-barra');
+  barra.style.width = pct + '%';
+  if(pct >= 90) barra.style.background = 'var(--red)';
+  else if(pct >= 70) barra.style.background = 'var(--amber)';
+  else barra.style.background = 'var(--green-mid)';
+
+  // Alerta
+  var alertBox = document.getElementById('fat-alerta-box');
+  if(pct >= 90) {
+    alertBox.style.display = 'block';
+    alertBox.innerHTML = '<div style="background:var(--red-bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--red);line-height:1.5">🚨 <strong>ATENÇÃO!</strong> Você atingiu '+pct+'% do limite. Faturar mais de R$81.000 faz você perder o MEI. Consulte seu contador urgente!</div>';
+  } else if(pct >= 70) {
+    alertBox.style.display = 'block';
+    alertBox.innerHTML = '<div style="background:var(--amber-bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--amber);line-height:1.5">⚠️ Você está em '+pct+'% do limite anual. Fique atento para não ultrapassar R$81.000.</div>';
+  } else {
+    alertBox.style.display = 'none';
+  }
+
+  // Categoria
+  var catCard = document.getElementById('categoria-mei-card');
+  var nanoCard = document.getElementById('nano-status');
+  if(fat <= LIMITE_NANO) {
+    catCard.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:10px 0"><div style="font-size:32px">🌱</div><div><div style="font-size:14px;font-weight:500;color:var(--green)">Nanoempreendedor</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Faturamento até R$40.500/ano — você se enquadra nesta categoria!</div></div></div><div style="background:var(--green-bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--green);line-height:1.5">✅ <strong>Vantagem:</strong> Isento dos novos tributos CBS e IBS da Reforma Tributária.</div>';
+    nanoCard.innerHTML = '<div style="background:var(--green-bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--green);line-height:1.5">✅ <strong>Você se enquadra como Nanoempreendedor!</strong> Seu faturamento atual de R$'+fat.toLocaleString('pt-BR')+' está abaixo do limite de R$40.500. Você fica isento de CBS e IBS.</div>';
+  } else if(fat <= LIMITE_MEI) {
+    catCard.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:10px 0"><div style="font-size:32px">🏪</div><div><div style="font-size:14px;font-weight:500;color:var(--blue)">MEI</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Faturamento entre R$40.500 e R$81.000/ano</div></div></div><div style="background:var(--blue-bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--blue);line-height:1.5">ℹ️ Você é MEI padrão. Continue no Simples Nacional — o DAS continua sendo seu único imposto fixo.</div>';
+    nanoCard.innerHTML = '<div style="background:var(--amber-bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--amber);line-height:1.5">⚠️ Seu faturamento de R$'+fat.toLocaleString('pt-BR')+' está acima do limite de Nanoempreendedor (R$40.500). Você é MEI padrão — sem isenção de CBS e IBS.</div>';
+  } else {
+    catCard.innerHTML = '<div style="display:flex;align-items:center;gap:12px;padding:10px 0"><div style="font-size:32px">🚨</div><div><div style="font-size:14px;font-weight:500;color:var(--red)">Limite MEI atingido!</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Faturamento acima de R$81.000</div></div></div><div style="background:var(--red-bg);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--red);line-height:1.5">🚨 <strong>URGENTE!</strong> Você ultrapassou o limite de faturamento do MEI. Consulte seu contador para migrar para ME ou EPP.</div>';
+    nanoCard.innerHTML = '';
+  }
+
+  // Notas fiscais
+  renderNotasLista();
+}
+
+function renderNotasLista() {
+  var notas = state.perfil.notas || [];
+  var cont = document.getElementById('notas-lista');
+  if(notas.length === 0) {
+    cont.innerHTML = '<div style="text-align:center;padding:16px;color:var(--hint);font-size:13px">Nenhuma nota registrada ainda.<br>Toque em "+ Registrar" para adicionar.</div>';
+    return;
+  }
+  cont.innerHTML = notas.slice().reverse().slice(0,5).map(function(n){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid var(--border)">'
+      +'<div><div style="font-size:13px;font-weight:500">🧾 NF '+n.numero+'</div><div style="font-size:11px;color:var(--hint);margin-top:1px">'+n.cliente+' · '+n.data+'</div></div>'
+      +'<div style="text-align:right"><div style="font-size:13px;font-weight:500;color:var(--green)">R$'+n.valor.toFixed(2).replace('.',',')+'</div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function registrarNota() {
+  var numero = prompt('Número da nota fiscal:');
+  if(!numero) return;
+  var cliente = prompt('Nome do cliente:') || 'Cliente';
+  var valor = parseFloat(prompt('Valor da nota (R$):') || '0');
+  if(!valor || valor <= 0) { alert('Valor inválido!'); return; }
+  if(!state.perfil.notas) state.perfil.notas = [];
+  state.perfil.notas.push({
+    numero: numero,
+    cliente: cliente,
+    valor: valor,
+    data: new Date().toLocaleDateString('pt-BR')
+  });
+  saveState();
+  renderNotasLista();
+}
+
+function renderFaturamentoAlert() {
+  var fat = getFaturamentoAnual();
+  var pct = Math.round((fat / LIMITE_MEI) * 100);
+  var el = document.getElementById('fat-alert');
+  if(!el) return;
+  if(pct >= 70) {
+    var cor = pct >= 90 ? 'var(--red)' : 'var(--amber)';
+    var bgCor = pct >= 90 ? 'var(--red-bg)' : 'var(--amber-bg)';
+    var emoji = pct >= 90 ? '🚨' : '⚠️';
+    el.innerHTML = '<div style="background:'+bgCor+';border:1px solid '+cor+';border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:center;gap:8px"><div style="font-size:16px">'+emoji+'</div><div style="font-size:12px;color:'+cor+';line-height:1.4"><strong>Faturamento em '+pct+'% do limite MEI!</strong> Toque para ver detalhes.</div></div>';
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+// ─── DAS ─────────────────────────────────────────────────────
+var dasValorAtual = 0;
+var dasTipoAtual = '';
+
+function selecionarDAS(tipo, valor) {
+  dasTipoAtual = tipo;
+  dasValorAtual = valor;
+  // Salvar preferência
+  state.perfil.dasTipo = tipo;
+  state.perfil.dasValor = valor;
+  saveState();
+  // Highlight botão selecionado
+  document.querySelectorAll('.das-tipo-btn').forEach(function(b){
+    b.style.background = 'var(--bg)';
+    b.style.borderColor = 'var(--border-md)';
+  });
+  var btn = document.getElementById('das-btn-'+tipo);
+  if(btn){ btn.style.background = 'var(--amber-bg)'; btn.style.borderColor = 'rgba(146,87,10,0.3)'; }
+  // Mostrar valor
+  var card = document.getElementById('das-valor-card');
+  card.style.display = 'block';
+  document.getElementById('das-valor-display').textContent = 'R$' + valor.toFixed(2).replace('.',',');
+  renderDASAnual();
+}
+
+function renderDAS() {
+  // Restaurar seleção salva
+  if(state.perfil.dasTipo) {
+    selecionarDAS(state.perfil.dasTipo, state.perfil.dasValor);
+  }
+  renderDASStatus();
+  renderDASHistorico();
+  renderDASAnual();
+}
+
+function renderDASStatus() {
+  var hoje = new Date();
+  var dia = hoje.getDate();
+  var diasRestantes = 20 - dia;
+  var card = document.getElementById('das-status-card');
+  var html = '';
+  if(diasRestantes > 5) {
+    html = '<div style="background:var(--green-bg);border:1px solid rgba(46,168,98,0.2);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:18px">✅</div><div style="font-size:13px;color:var(--green);line-height:1.4"><strong>DAS em dia!</strong> Vence dia 20 — faltam '+diasRestantes+' dias.</div></div>';
+  } else if(diasRestantes > 0) {
+    html = '<div style="background:var(--amber-bg);border:1px solid rgba(146,87,10,0.2);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:18px">⚠️</div><div style="font-size:13px;color:var(--amber);line-height:1.4"><strong>DAS vence em '+diasRestantes+' dias!</strong> Não esqueça de pagar até dia 20.</div></div>';
+  } else if(diasRestantes === 0) {
+    html = '<div style="background:var(--red-bg);border:1px solid rgba(185,45,45,0.2);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:18px">🚨</div><div style="font-size:13px;color:var(--red);line-height:1.4"><strong>DAS vence HOJE!</strong> Pague agora para evitar multa.</div></div>';
+  } else {
+    html = '<div style="background:var(--red-bg);border:1px solid rgba(185,45,45,0.2);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="font-size:18px">🚨</div><div style="font-size:13px;color:var(--red);line-height:1.4"><strong>DAS VENCIDO!</strong> Pague o mais rápido possível para evitar multa e juros.</div></div>';
+  }
+  card.innerHTML = html;
+}
+
+function renderDASHistorico() {
+  var hist = state.perfil.dasHistorico || [];
+  var cont = document.getElementById('das-historico');
+  if(hist.length === 0) {
+    cont.innerHTML = '<div style="text-align:center;padding:20px;color:var(--hint);font-size:13px">Nenhum pagamento registrado ainda.<br>Toque em "+ Registrar pagamento" acima.</div>';
+    return;
+  }
+  cont.innerHTML = hist.slice().reverse().map(function(p){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:6px">'
+      +'<div><div style="font-size:13px;font-weight:500">📋 DAS '+p.mes+'</div><div style="font-size:11px;color:var(--hint);margin-top:1px">Pago em '+p.dataPagamento+'</div></div>'
+      +'<div style="text-align:right"><div style="font-size:13px;font-weight:500;color:var(--amber)">R$'+p.valor.toFixed(2).replace('.',',')+'</div><div style="font-size:10px;color:var(--green);margin-top:1px">✓ Pago</div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function renderDASAnual() {
+  var hist = state.perfil.dasHistorico || [];
+  var ano = new Date().getFullYear();
+  var totalPago = hist.filter(function(p){ return p.ano === ano; }).reduce(function(s,p){ return s+p.valor; }, 0);
+  var estimativa = dasValorAtual * 12;
+  document.getElementById('das-total-pago').textContent = 'R$'+totalPago.toFixed(2).replace('.',',');
+  document.getElementById('das-estimativa').textContent = estimativa > 0 ? 'R$'+estimativa.toFixed(2).replace('.',',') : 'R$0';
+}
+
+function registrarDASPago() {
+  var hoje = new Date();
+  var meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  var mes = meses[hoje.getMonth()]+'/'+hoje.getFullYear();
+  var valor = dasValorAtual || (state.perfil.dasValor || 80.90);
+  if(!state.perfil.dasHistorico) state.perfil.dasHistorico = [];
+  // Verificar se já existe esse mês
+  var jaExiste = state.perfil.dasHistorico.find(function(p){ return p.mes === mes; });
+  if(jaExiste) { alert('Você já registrou o pagamento de '+mes+'!'); return; }
+  state.perfil.dasHistorico.push({
+    mes: mes,
+    ano: hoje.getFullYear(),
+    valor: valor,
+    dataPagamento: hoje.toLocaleDateString('pt-BR')
+  });
+  // Também lança como despesa
+  state.lancamentos.unshift({
+    id: Date.now(),
+    tipo: 'Despesa',
+    valor: valor,
+    descricao: 'DAS MEI — '+mes,
+    categoria: 'Imposto',
+    data: hoje.toISOString().split('T')[0]
+  });
+  saveState();
+  renderDASHistorico();
+  renderDASAnual();
+  renderHome();
+  alert('✅ DAS de '+mes+' registrado como pago!\nLançado automaticamente como despesa.');
+}
+
+function abrirSiteDAS() {
+  alert('📄 Para gerar o boleto DAS:\n\n1. Acesse: gov.br/empresas-e-negocios\n2. Clique em "MEI"\n3. Vá em "Pagar DAS"\n4. Gere o boleto do mês atual\n\nOu pesquise "DAS MEI" no Google.');
+}
+
+// ─── INIT ────────────────────────────────────────────────────
+loadState();
+if (state.lancamentos.length === 0) { seedDados(); }
+atualizarNavPerfil();
+renderHome();
+</script>
+</body>
+</html>
